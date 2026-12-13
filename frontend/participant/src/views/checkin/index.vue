@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useParticipantCheckinStore } from '@/stores/checkin'
+import {
+  isCheckinTokenValid,
+  parseCodeFromToken,
+  readCheckinSession,
+} from '@/utils/checkin-session'
 import CheckinPage from './components/checkin/index.vue'
 import ExpiredPage from './components/expired/index.vue'
 
@@ -11,14 +16,35 @@ const store = useParticipantCheckinStore()
 const { session, companies, loading, error } = storeToRefs(store)
 const token = computed(() => String(route.query.token || ''))
 const forceExpired = computed(() => route.query.expired === '1')
+const tokenExpired = ref(false)
 const preview = computed(() => (
   route.query.preview === '1' || (import.meta.env.DEV && !token.value && !forceExpired.value)
 ))
 
 onMounted(() => {
   if (forceExpired.value) return
-  if (!token.value && !preview.value) return
-  void store.load(token.value, preview.value)
+  if (preview.value) {
+    void store.load(token.value, true)
+    return
+  }
+
+  const code = parseCodeFromToken(token.value)
+  const stored = readCheckinSession(code)
+  if (stored) {
+    const tokenValid = isCheckinTokenValid(token.value)
+    if (stored.token === token.value || !tokenValid) {
+      void store.restore(stored.session)
+      return
+    }
+    // 本地会话还有效，但 URL 换成了新的二维码：重新兑换，拿新的 5 分钟。
+  }
+
+  if (!token.value) return
+  if (!isCheckinTokenValid(token.value)) {
+    tokenExpired.value = true
+    return
+  }
+  void store.load(token.value)
 })
 </script>
 
@@ -33,7 +59,7 @@ onMounted(() => {
       <p>正在验证本次签到二维码</p>
     </section>
     <CheckinPage v-else-if="session" :session="session" :companies="companies" />
-    <ExpiredPage v-else-if="forceExpired || error || (!token && !preview)" />
+    <ExpiredPage v-else-if="forceExpired || tokenExpired || error || (!token && !preview)" />
   </main>
 </template>
 

@@ -71,7 +71,10 @@ async function onClick({ key }) {
 
 <style scoped>
 .app-sider {
+  position: sticky;
+  top: 0;
   height: 100vh;
+  flex: 0 0 auto;
   background: #fff;
   border-right: 1px solid #edf0f4;
 }

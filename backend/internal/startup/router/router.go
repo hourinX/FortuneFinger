@@ -24,6 +24,7 @@ func New(svcCtx *svc.ServiceContext) *gin.Engine {
 
 	socketManager := ws.NewManager()
 	checkin.RegisterSocket(socketManager, svcCtx)
+	core.RegisterSocket(socketManager, svcCtx)
 	socket.Register(r, socketManager)
 
 	asset.Register(r, svcCtx)

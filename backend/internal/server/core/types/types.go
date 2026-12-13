@@ -435,3 +435,161 @@ type UpdateRolePermissionReq struct {
 }
 
 //endregion
+
+//region 系统监控出入参
+
+type GetMonitorSnapshotReq struct{}
+
+type GetMonitorSnapshotResp struct {
+	Server      MonitorServerResp  `json:"server"`
+	Runtime     MonitorRuntimeResp `json:"runtime"`
+	MySQL       MonitorMySQLResp   `json:"mysql"`
+	Redis       MonitorRedisResp   `json:"redis"`
+	Host        MonitorHostResp    `json:"host"`
+	Trends      MonitorTrendsResp  `json:"trends"`
+	CollectedAt string             `json:"collected_at"`
+}
+
+type MonitorServerResp struct {
+	CPU     MonitorCPUResp     `json:"cpu"`
+	Memory  MonitorMemoryResp  `json:"memory"`
+	Disk    MonitorDiskResp    `json:"disk"`
+	Network MonitorNetworkResp `json:"network"`
+}
+
+type MonitorCPUResp struct {
+	Usage     float64   `json:"usage"`
+	Cores     int       `json:"cores"`
+	Frequency float64   `json:"frequency_mhz"`
+	User      float64   `json:"user"`
+	System    float64   `json:"system"`
+	IOWait    float64   `json:"iowait"`
+	Steal     float64   `json:"steal"`
+	Load      []float64 `json:"load"`
+}
+
+type MonitorMemoryResp struct {
+	Usage     float64 `json:"usage"`
+	Total     uint64  `json:"total"`
+	Used      uint64  `json:"used"`
+	Available uint64  `json:"available"`
+	Cache     uint64  `json:"cache"`
+	SwapUsed  uint64  `json:"swap_used"`
+	SwapTotal uint64  `json:"swap_total"`
+	SwapIn    uint64  `json:"swap_in"`
+	SwapOut   uint64  `json:"swap_out"`
+	OOM       uint64  `json:"oom"`
+}
+
+type MonitorDiskResp struct {
+	Mount       string  `json:"mount"`
+	Usage       float64 `json:"usage"`
+	Total       uint64  `json:"total"`
+	Used        uint64  `json:"used"`
+	Available   uint64  `json:"available"`
+	InodeUsage  float64 `json:"inode_usage"`
+	ReadBytes   float64 `json:"read_bytes_per_second"`
+	WriteBytes  float64 `json:"write_bytes_per_second"`
+	IOPS        float64 `json:"iops"`
+	Latency     float64 `json:"latency_ms"`
+	Utilization float64 `json:"utilization"`
+}
+
+type MonitorNetworkResp struct {
+	DownloadRate   float64 `json:"download_bytes_per_second"`
+	UploadRate     float64 `json:"upload_bytes_per_second"`
+	DownloadTotal  uint64  `json:"download_total"`
+	UploadTotal    uint64  `json:"upload_total"`
+	TCPActive      int     `json:"tcp_active"`
+	Retransmission float64 `json:"retransmission"`
+	Errors         uint64  `json:"errors"`
+	HTTPRPS        float64 `json:"http_rps"`
+}
+
+type MonitorRuntimeResp struct {
+	Status     string  `json:"status"`
+	Version    string  `json:"version"`
+	Uptime     uint64  `json:"uptime_seconds"`
+	Goroutines int     `json:"goroutines"`
+	QPS        float64 `json:"qps"`
+	P50        float64 `json:"p50_ms"`
+	P95        float64 `json:"p95_ms"`
+	P99        float64 `json:"p99_ms"`
+	ErrorRate  float64 `json:"error_rate"`
+	Timeouts   uint64  `json:"timeouts"`
+	HeapAlloc  uint64  `json:"heap_alloc"`
+	HeapInuse  uint64  `json:"heap_inuse"`
+	HeapSys    uint64  `json:"heap_sys"`
+	HeapTarget uint64  `json:"heap_target"`
+	GCCount    uint32  `json:"gc_count"`
+	GCPause    float64 `json:"gc_pause_ms"`
+	LastGC     string  `json:"last_gc"`
+	RSS        uint64  `json:"rss"`
+	Threads    int32   `json:"threads"`
+}
+
+type MonitorMySQLResp struct {
+	Status              string  `json:"status"`
+	Latency             float64 `json:"latency_ms"`
+	PoolOpen            int     `json:"pool_open"`
+	PoolInUse           int     `json:"pool_in_use"`
+	PoolIdle            int     `json:"pool_idle"`
+	PoolMax             int     `json:"pool_max"`
+	PoolWait            int64   `json:"pool_wait"`
+	PoolWaitDuration    float64 `json:"pool_wait_duration_ms"`
+	QueriesPerSecond    float64 `json:"queries_per_second"`
+	SlowQueries         uint64  `json:"slow_queries"`
+	LockWaits           uint64  `json:"lock_waits"`
+	BufferPoolHitRate   float64 `json:"buffer_pool_hit_rate"`
+	RejectedConnections uint64  `json:"rejected_connections"`
+}
+
+type MonitorRedisResp struct {
+	Status              string  `json:"status"`
+	Latency             float64 `json:"latency_ms"`
+	MemoryUsed          uint64  `json:"memory_used"`
+	MemoryPeak          uint64  `json:"memory_peak"`
+	MemoryLimit         uint64  `json:"memory_limit"`
+	MemoryUsage         float64 `json:"memory_usage"`
+	HitRate             float64 `json:"hit_rate"`
+	ConnectedClients    uint64  `json:"connected_clients"`
+	OperationsPerSecond uint64  `json:"operations_per_second"`
+	ExpiredKeys         uint64  `json:"expired_keys"`
+	EvictedKeys         uint64  `json:"evicted_keys"`
+	RejectedConnections uint64  `json:"rejected_connections"`
+}
+
+type MonitorHostResp struct {
+	Hostname            string               `json:"hostname"`
+	OS                  string               `json:"os"`
+	Platform            string               `json:"platform"`
+	Kernel              string               `json:"kernel"`
+	Architecture        string               `json:"architecture"`
+	Uptime              uint64               `json:"uptime_seconds"`
+	Processes           uint64               `json:"processes"`
+	FileDescriptors     uint64               `json:"file_descriptors"`
+	FileDescriptorLimit uint64               `json:"file_descriptor_limit"`
+	ApplicationVersion  string               `json:"application_version"`
+	StartedAt           string               `json:"started_at"`
+	Timezone            string               `json:"timezone"`
+	TopProcesses        []MonitorProcessResp `json:"top_processes"`
+}
+
+type MonitorProcessResp struct {
+	Name   string  `json:"name"`
+	CPU    float64 `json:"cpu"`
+	Memory float32 `json:"memory"`
+}
+
+type MonitorTrendsResp struct {
+	Labels     []string  `json:"labels"`
+	CPU        []float64 `json:"cpu"`
+	Memory     []float64 `json:"memory"`
+	Load       []float64 `json:"load"`
+	NetworkIn  []float64 `json:"network_in"`
+	NetworkOut []float64 `json:"network_out"`
+	DiskRead   []float64 `json:"disk_read"`
+	DiskWrite  []float64 `json:"disk_write"`
+}
+
+//endregion

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
-import AppTabBar from '@/components/app-tabbar/index.vue'
 import BrandHeader from '@/views/checkin/components/BrandHeader.vue'
 import ChatMessage, { type ChatMessageItem } from './components/ChatMessage.vue'
 
@@ -39,12 +38,11 @@ async function send() {
   <main class="chat-page">
     <header class="chat-header">
       <BrandHeader company="FortuneFinger" caption="LIVE MOMENTS" />
+      <div class="chat-heading">
+        <h1>弹幕聊天</h1>
+        <strong class="chat-online"><i></i>128<small>人在线</small></strong>
+      </div>
     </header>
-
-    <section class="chat-title">
-      <h1>弹幕聊天</h1>
-      <strong><i></i>128<small>人在线</small></strong>
-    </section>
 
     <aside class="chat-notice">
       <span>公告</span>
@@ -64,24 +62,23 @@ async function send() {
         <button type="submit" :disabled="!draft.trim()">发送</button>
       </form>
     </footer>
-    <AppTabBar active="chat" />
   </main>
 </template>
 
 <style scoped>
-.chat-page { display: grid; width: min(100%, 440px); height: 100dvh; margin: 0 auto; box-sizing: border-box; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; overflow: hidden; background: linear-gradient(180deg, #f8f4ed, #f2ece4); }
-.chat-header { padding: max(24px, env(safe-area-inset-top)) 18px 12px; }
-.chat-title { display: flex; min-height: 55px; padding: 4px 20px 12px; align-items: center; justify-content: space-between; }
-.chat-title h1 { margin: 0; color: #302c29; font-size: 23px; }
-.chat-title strong { display: flex; align-items: center; gap: 5px; color: #d9413a; font-size: 18px; font-variant-numeric: tabular-nums; }
-.chat-title strong i { width: 6px; height: 6px; background: #56a970; border-radius: 50%; box-shadow: 0 0 8px rgb(86 169 112 / 65%); }
-.chat-title strong small { color: #9f968f; font-size: 9px; font-weight: 400; }
+.chat-page { display: grid; width: min(100%, 440px); height: 100dvh; margin: 0 auto; box-sizing: border-box; grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: hidden; background: linear-gradient(180deg, #f8f4ed, #f2ece4); }
+.chat-header { display: flex; padding: max(18px, env(safe-area-inset-top)) 18px 10px; align-items: center; justify-content: space-between; gap: 14px; }
+.chat-heading { display: flex; min-width: 0; flex-direction: column; align-items: flex-end; gap: 3px; }
+.chat-heading h1 { margin: 0; color: #302c29; font-size: 20px; line-height: 1.2; letter-spacing: .02em; }
+.chat-online { display: flex; align-items: center; gap: 5px; color: #d9413a; font-size: 13px; font-variant-numeric: tabular-nums; }
+.chat-online i { width: 5px; height: 5px; flex: 0 0 5px; background: #56a970; border-radius: 50%; box-shadow: 0 0 8px rgb(86 169 112 / 65%); }
+.chat-online small { color: #9f968f; font-size: 8px; font-weight: 400; }
 .chat-notice { display: flex; margin: 0 18px 12px; padding: 10px 12px; align-items: center; gap: 9px; color: #756c65; background: rgb(255 255 255 / 70%); border-radius: 10px; }
 .chat-notice span { flex: 0 0 auto; padding: 3px 6px; color: #fff; font-size: 8px; background: #df433c; border-radius: 5px; }
 .chat-notice p { overflow: hidden; margin: 0; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-.chat-list { display: flex; min-height: 0; padding: 8px 18px 24px; flex-direction: column; gap: 16px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.chat-list { display: flex; min-height: 0; padding: 8px 18px 96px; flex-direction: column; gap: 16px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .chat-list::-webkit-scrollbar { display: none; }
-.chat-composer { padding: 12px 14px; background: rgb(255 255 255 / 94%); border-top: 1px solid #ece4da; box-shadow: 0 -12px 35px rgb(75 54 40 / 7%); }
+.chat-composer { padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: rgb(255 255 255 / 94%); border-top: 1px solid #ece4da; box-shadow: 0 -12px 35px rgb(75 54 40 / 7%); }
 .chat-composer form { display: grid; grid-template-columns: minmax(0, 1fr) 64px; align-items: center; gap: 10px; }
 .chat-composer__input { position: relative; overflow: hidden; background: #f5f1eb; border-radius: 14px; box-shadow: inset 0 0 0 1px transparent; transition: background .2s, box-shadow .2s; }
 .chat-composer__input:focus-within { background: #fffaf7; box-shadow: inset 0 0 0 1px rgb(221 68 61 / 28%); }

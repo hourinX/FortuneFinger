@@ -100,7 +100,9 @@ export function useCheckin(source: Reactive<CheckinSource>) {
 
   function setQRCode(value: string, expiresAt?: string) {
     source.qrCode = value
-    nextRefresh.value = expiresAt ? Date.parse(expiresAt) : now.value + refreshPeriod
+    nextRefresh.value = expiresAt
+      ? Date.parse(expiresAt) + source.serverTimeOffset
+      : now.value + refreshPeriod
   }
 
   function tick() {

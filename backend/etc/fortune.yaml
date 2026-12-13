@@ -11,7 +11,7 @@ Log:
   Mode: console
   Path: ./logs
   Encoding: json
-  Level: debug
+  Level: info
   Compress: false
   KeepDays: 30
 

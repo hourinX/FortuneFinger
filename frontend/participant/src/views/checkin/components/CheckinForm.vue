@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, reactive, ref } from 'vue'
+import { uploadAvatar } from '@/api/asset'
 import type { CheckinSessionResp } from '@/api/checkin'
 import type { OrgCompanyOption } from '@/api/org'
 import type { CheckinFormValue } from '@/stores/checkin'
@@ -7,6 +8,7 @@ import type { CheckinFormValue } from '@/stores/checkin'
 const props = defineProps<{
   session: CheckinSessionResp
   companies: OrgCompanyOption[]
+  submitting?: boolean
 }>()
 const emit = defineEmits<{
   submit: [value: CheckinFormValue]
@@ -16,25 +18,47 @@ const value = reactive<CheckinFormValue>({
   companyId: '',
   companyName: '',
   phone: '',
+  avatarStorageId: '',
 })
 const avatarPreview = ref('')
+const uploading = ref(false)
+const avatarError = ref('')
+let uploadSeq = 0
 
-function selectAvatar(event: Event) {
+async function selectAvatar(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
+  input.value = ''
   if (!file || !file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) return
   if (avatarPreview.value) URL.revokeObjectURL(avatarPreview.value)
-  value.avatar = file
+
+  value.avatarStorageId = ''
+  avatarError.value = ''
   avatarPreview.value = URL.createObjectURL(file)
+
+  const seq = ++uploadSeq
+  uploading.value = true
+  try {
+    const resp = await uploadAvatar(file)
+    if (seq !== uploadSeq) return
+    value.avatarStorageId = resp.storage_id
+  } catch (reason) {
+    if (seq !== uploadSeq) return
+    avatarError.value = reason instanceof Error ? reason.message : '头像上传失败'
+  } finally {
+    if (seq === uploadSeq) uploading.value = false
+  }
 }
 
 function confirm() {
+  if (uploading.value || props.submitting) return
   const selected = props.companies.find(item => item.id === value.companyId)
   if (selected) value.companyName = selected.name
   emit('submit', { ...value })
 }
 
 onBeforeUnmount(() => {
+  uploadSeq += 1
   if (avatarPreview.value) URL.revokeObjectURL(avatarPreview.value)
 })
 </script>
@@ -48,8 +72,9 @@ onBeforeUnmount(() => {
         <span v-else>+</span>
       </span>
       <span class="avatar-picker__text">
-        <strong>选择个人头像</strong>
-        <small>用于现场签到动态与照片墙展示</small>
+        <strong>{{ uploading ? '头像上传中…' : '选择个人头像' }}</strong>
+        <small v-if="avatarError" class="avatar-picker__error">{{ avatarError }}</small>
+        <small v-else>用于现场签到动态与照片墙展示</small>
       </span>
     </label>
 
@@ -93,7 +118,7 @@ onBeforeUnmount(() => {
       </label>
     </div>
 
-    <button type="submit">确认签到</button>
+    <button type="submit" :disabled="uploading || submitting">确认签到</button>
   </form>
 </template>
 
@@ -106,6 +131,7 @@ onBeforeUnmount(() => {
 .avatar-picker__text { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
 .avatar-picker__text strong { color: #403b37; font-size: 11px; }
 .avatar-picker__text small { color: #a39b94; font-size: 9px; }
+.avatar-picker__error { color: #d5443d !important; }
 .field-group { padding: 0 2px; }
 .field { display: grid; min-height: 54px; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 12px; border-bottom: 1px solid #e6ded4; transition: border-color .2s ease; }
 .field:last-child { border-bottom: 0; }
@@ -119,4 +145,5 @@ onBeforeUnmount(() => {
 .field__select--placeholder { color: #b7afa8 !important; font-size: 13px !important; font-weight: 400; }
 .field > select, .field > input { height: 52px; }
 .checkin-form button { height: 50px; margin-top: 3px; color: #fff; font-size: 15px; font-weight: 650; letter-spacing: .06em; background: linear-gradient(100deg, #ef4139, #da312f); border: 0; border-radius: 13px; box-shadow: 0 13px 26px rgb(219 49 46 / 20%); }
+.checkin-form button:disabled { cursor: default; opacity: .6; box-shadow: none; }
 </style>

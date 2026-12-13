@@ -40,11 +40,12 @@ func NewAssetLogic(svcCtx *svc.ServiceContext) AssetLogic {
 }
 
 func (l *assetLogic) Upload(ctx context.Context, req *types.UploadReq) (*types.UploadResp, error) {
-	operatorID, err := operator.UserID(ctx)
-	if err != nil {
-		return nil, err
-	}
+	operatorID := operator.OptionalUserID(ctx)
 
+	var err error
+	if operatorID == 0 && req.Scene != "avatar" {
+		return nil, errorx.New(errorx.Forbidden, "匿名上传仅支持头像")
+	}
 	if req.File.Size <= 0 {
 		err = errorx.New(errorx.InvalidParameter, "上传文件不能为空")
 		return nil, err

@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { parseCodeFromToken, readCheckedIn } from '@/utils/checkin-session'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -37,6 +38,13 @@ const router = createRouter({
     },
     { path: '/:pathMatch(.*)*', redirect: '/checkin' },
   ],
+})
+
+router.beforeEach((to) => {
+  if (to.name !== 'participant-checkin' || to.query.preview === '1') return true
+  const code = parseCodeFromToken(String(to.query.token || ''))
+  if (!code || !readCheckedIn(code)) return true
+  return { name: 'participant-home', query: { code } }
 })
 
 router.afterEach((to) => {

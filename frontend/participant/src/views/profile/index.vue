@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import AppTabBar from '@/components/app-tabbar/index.vue'
 import BrandHeader from '@/views/checkin/components/BrandHeader.vue'
 
 const participant = {
@@ -83,15 +82,13 @@ const participant = {
         </div>
       </section>
     </section>
-
-    <AppTabBar active="profile" />
   </main>
 </template>
 
 <style scoped>
-.profile-page { display: grid; width: min(100%, 440px); height: 100dvh; margin: 0 auto; box-sizing: border-box; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; background: linear-gradient(180deg, #f8f4ed, #f2ece4); }
+.profile-page { display: grid; width: min(100%, 440px); height: 100dvh; margin: 0 auto; box-sizing: border-box; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; background: linear-gradient(180deg, #f8f4ed, #f2ece4); }
 .profile-header { padding: max(24px, env(safe-area-inset-top)) 18px 12px; }
-.profile-scroll { min-height: 0; padding: 8px 18px 26px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.profile-scroll { min-height: 0; padding: 8px 18px calc(26px + 76px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .profile-scroll::-webkit-scrollbar { display: none; }
 .identity-card { position: relative; display: flex; min-height: 102px; padding: 22px; box-sizing: border-box; align-items: center; gap: 14px; overflow: hidden; background: linear-gradient(135deg, #42332d, #2c2725); border-radius: 22px; box-shadow: 0 20px 45px rgb(68 45 34 / 18%); }
 .identity-card::after { position: absolute; right: -34px; bottom: -54px; width: 140px; height: 140px; background: radial-gradient(circle, rgb(229 91 76 / 26%), transparent 68%); content: ''; }

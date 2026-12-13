@@ -19,6 +19,7 @@ const {
   status,
   refreshSeconds,
   refreshProgress,
+  refreshVersion,
   attendance,
   hasTotal,
 } = createCheckinTemplateState(props);
@@ -27,6 +28,14 @@ const preview = computed(() => route.query.preview === "1");
 const root = ref<HTMLElement>();
 const count = ref<HTMLElement>();
 const accepting = computed(() => qrActive.value && !closed.value);
+const ringColors = ["#c99a46", "#b98250", "#d6ad65"];
+const lapIndex = computed(() => refreshVersion.value);
+const currentRingColor = computed(
+  () => ringColors[lapIndex.value % ringColors.length],
+);
+const baseRingColor = computed(
+  () => ringColors[(lapIndex.value - 1 + ringColors.length) % ringColors.length],
+);
 const stateLabel = computed(() =>
   status.value === "pending"
     ? "静候开场"
@@ -79,7 +88,7 @@ onBeforeUnmount(() => {
     <Atmosphere />
     <header class="masthead" data-enter>
       <EventBrand />
-      <span class="edition">{{ event.company }} · ANNUAL GATHERING</span>
+      <span class="edition">年度盛典 · 嘉宾签到</span>
       <span class="live-state"
         ><i :class="{ active: accepting }"></i>{{ stateLabel }}</span
       >
@@ -88,9 +97,12 @@ onBeforeUnmount(() => {
     <div class="stage">
       <section class="invitation">
         <div class="eyebrow" data-enter>
-          <span></span>{{ year }} · 年 度 盛 典
+          <span></span>{{ year }} · 时 光 镌 刻，荣 耀 同 行
         </div>
-        <h1 data-enter>此刻相聚<br /><span>共赴新程</span><i>。</i></h1>
+        <h1 data-enter>
+          <span class="title-shadow" aria-hidden="true">此刻相聚<br />共赴新程</span>
+          <span class="title-text">此刻相聚<br /><span class="title-gold">共赴新程</span></span>
+        </h1>
         <div class="dedication" data-enter>
           <span class="seal">盛会<br />有你</span>
           <div>
@@ -153,82 +165,125 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <section class="admission" data-enter aria-label="扫码签到入场券">
-        <div class="ticket-top">
-          <span>INVITATION</span><span>入 场 凭 证</span>
-        </div>
-        <div class="ticket-body">
-          <span class="ticket-kicker">席位已备 · 恭迎莅临</span>
-          <h2>{{ closed ? "相聚仍在继续" : "扫码，入席" }}</h2>
-          <div class="qr-frame">
-            <svg class="qr-progress" viewBox="0 0 300 300" aria-hidden="true">
-              <rect class="track" x="2" y="2" width="296" height="296" rx="4" />
-              <rect
-                class="elapsed"
-                x="2"
-                y="2"
-                width="296"
-                height="296"
-                rx="4"
-                pathLength="100"
-                :stroke-dasharray="`${accepting ? refreshProgress : 0} 100`"
-              />
-            </svg>
-            <div class="qr-paper">
-              <QrCodeImage
-                v-if="accepting && props.qr.value"
-                :value="props.qr.value"
-              />
-              <div v-else class="qr-placeholder">
-                <svg
-                  v-if="accepting"
-                  viewBox="0 0 64 64"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M22 8H8v14M42 8h14v14M8 42v14h14M56 42v14H42M25 25h14v14H25z"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  />
-                </svg>
-                <strong>{{
-                  status === "pending"
-                    ? "签到尚未开始"
-                    : closed
-                      ? "已停止签到"
-                      : preview
-                        ? "签到二维码"
-                        : "二维码加载中"
-                }}</strong>
-                <small v-if="preview && accepting">演示占位 · 不可扫描</small>
+      <div class="admission-wrap" data-enter>
+        <section class="admission" aria-label="扫码签到入场券">
+          <div class="ticket-top">
+            <span>INVITATION</span><span>入 场 凭 证</span>
+          </div>
+          <div class="ticket-body">
+            <span class="ticket-kicker">席位已备 · 恭迎莅临</span>
+            <h2>{{ closed ? "相聚仍在继续" : "扫码，入席" }}</h2>
+            <div class="qr-frame">
+              <svg class="qr-progress" viewBox="0 0 300 300" aria-hidden="true">
+                <rect
+                  class="track"
+                  x="4"
+                  y="4"
+                  width="292"
+                  height="292"
+                  rx="14"
+                />
+                <rect
+                  v-if="accepting && lapIndex > 0"
+                  class="elapsed-base"
+                  x="4"
+                  y="4"
+                  width="292"
+                  height="292"
+                  rx="14"
+                  pathLength="100"
+                  stroke-dasharray="100 100"
+                  :style="{ stroke: baseRingColor }"
+                />
+                <rect
+                  :key="lapIndex"
+                  class="elapsed"
+                  x="4"
+                  y="4"
+                  width="292"
+                  height="292"
+                  rx="14"
+                  pathLength="100"
+                  :stroke-dasharray="`${accepting ? 100 - refreshProgress : 0} 100`"
+                  :style="{ stroke: currentRingColor }"
+                />
+              </svg>
+              <div class="qr-paper">
+                <QrCodeImage
+                  v-if="accepting && props.qr.value"
+                  :value="props.qr.value"
+                />
+                <div v-else class="qr-placeholder">
+                  <svg
+                    v-if="accepting"
+                    class="qr-brackets"
+                    viewBox="0 0 64 64"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M22 8H8v14M42 8h14v14M8 42v14h14M56 42v14H42M25 25h14v14H25z"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    />
+                  </svg>
+                  <svg
+                    v-else
+                    class="qr-seal"
+                    viewBox="0 0 72 72"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M36 18c1.5 10.5 7.8 16.8 18 18-10.2 1.2-16.5 7.5-18 18-1.5-10.5-7.8-16.8-18-18 10.2-1.2 16.5-7.5 18-18Z"
+                      fill="currentColor"
+                      opacity="0.14"
+                    />
+                    <path
+                      d="M36 18c1.5 10.5 7.8 16.8 18 18-10.2 1.2-16.5 7.5-18 18-1.5-10.5-7.8-16.8-18-18 10.2-1.2 16.5-7.5 18-18Z"
+                      stroke="currentColor"
+                      stroke-width="0.7"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <strong>{{
+                    status === "pending"
+                      ? "签到尚未开始"
+                      : closed
+                        ? "已停止签到"
+                        : preview
+                          ? "签到二维码"
+                          : "二维码加载中"
+                  }}</strong>
+                  <small v-if="preview && accepting">演示占位 · 不可扫描</small>
+                </div>
               </div>
             </div>
-          </div>
-          <div
-            class="refresh-status"
-            role="progressbar"
-            aria-label="二维码刷新剩余进度"
-            :aria-valuenow="accepting ? Math.round(refreshProgress) : 0"
-            aria-valuemin="0"
-            aria-valuemax="100"
-          >
-            <span>{{ accepting ? "签到码自动更新" : "签到码暂不可用" }}</span>
-            <strong v-if="accepting"
-              >{{ refreshSeconds }}<small> 秒</small></strong
+            <div
+              class="refresh-status"
+              role="progressbar"
+              aria-label="二维码刷新剩余进度"
+              :aria-valuenow="accepting ? Math.round(refreshProgress) : 0"
+              aria-valuemin="0"
+              aria-valuemax="100"
             >
+              <span>{{ accepting ? "签到码自动更新" : "签到码暂不可用" }}</span>
+              <strong v-if="accepting"
+                >{{ refreshSeconds }}<small> 秒</small></strong
+              >
+            </div>
           </div>
-        </div>
-        <div class="ticket-stub">
-          <span class="ticket-flower" aria-hidden="true">✳</span>
-          <div>
-            <strong>{{
-              closed ? "感谢每一位如约而至的你" : "打开手机扫一扫，留下此刻"
-            }}</strong>
-            <p>一场盛会，因你而完整</p>
+          <div class="ticket-stub">
+            <span class="ticket-flower" aria-hidden="true">★</span>
+            <div>
+              <strong>{{
+                closed ? "感谢每一位如约而至的你" : "打开手机扫一扫，留下此刻"
+              }}</strong>
+              <p>一场盛会，因你而完整</p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
 
     <footer class="colophon" data-enter>
@@ -301,7 +356,11 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 18px;
+  font-family:
+    "Source Han Serif SC", "Noto Serif SC", "思源宋体", "Songti SC", "SimSun",
+    serif;
   font-size: clamp(13px, 1vw, 22px);
+  font-weight: 500;
   color: #ddb887;
   letter-spacing: 0.24em;
 }
@@ -322,17 +381,37 @@ h1 {
   color: #f3d7a0;
   text-shadow: 0 4px 24px #26000480;
 }
-h1 > span {
+.title-text {
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+.title-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  display: block;
+  color: rgb(6 0 1 / 48%);
+  white-space: nowrap;
+  filter: blur(3px);
+  transform-origin: top left;
+  transform: translate(0.3em, 0.3em) scale(0.94);
+  pointer-events: none;
+  user-select: none;
+}
+.title-gold {
   background: linear-gradient(
     125deg,
-    #ad7136 0%,
-    #f7e1b8 28%,
-    #d7a15b 55%,
-    #ffe9bd 78%,
-    #c49250 100%
+    #dcab57 0%,
+    #f8dc9b 30%,
+    #eabf6e 58%,
+    #f8e6b2 80%,
+    #d7a44c 100%
   );
   background-clip: text;
   -webkit-text-fill-color: transparent;
+  text-shadow: none;
 }
 h1 > i {
   position: absolute;
@@ -349,17 +428,25 @@ h1 > i {
 }
 .seal {
   flex-shrink: 0;
-  border: 1px solid #d4a36a70;
-  padding: 6px;
-  font-family: "KaiTi", serif;
-  font-size: 15px;
-  line-height: 1.2;
+  border: 2px solid #d4a36ab3;
+  padding: 8px;
+  font-family:
+    "方正小篆体", "FZXiaoZhuanTi", "汉仪篆书", "STKaiti", "华文楷体", "KaiTi",
+    "楷体", serif;
+  font-size: 19px;
+  line-height: 1.05;
+  letter-spacing: 0;
   color: #e5b67d;
+  -webkit-text-stroke: 0.8px currentColor;
 }
 .dedication p {
   margin: 0 0 8px;
-  font-size: clamp(16px, 1.2vw, 25px);
-  letter-spacing: 0.16em;
+  font-family:
+    "Source Han Serif SC", "Noto Serif SC", "思源宋体", "Songti SC", "SimSun",
+    serif;
+  font-size: clamp(19px, 1.45vw, 32px);
+  font-weight: 600;
+  letter-spacing: 0.22em;
 }
 .dedication div > span {
   display: block;
@@ -444,43 +531,127 @@ h1 > i {
 .clock > span {
   white-space: nowrap;
 }
-.admission {
+.admission-wrap {
+  position: relative;
   justify-self: center;
   width: min(100%, 380px);
-  color: #593123;
-  background: #f5ead6;
-  box-shadow:
-    0 25px 80px #18000266,
-    0 0 70px #e8a04a0a;
-  transform: rotate(2deg);
+  border-radius: 8px;
+  perspective: 1200px;
+}
+.admission-wrap::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 6% 0 2%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 46% 48%,
+    rgb(50 0 0 / 62%),
+    rgb(50 0 0 / 26%) 52%,
+    transparent 72%
+  );
+  filter: blur(26px);
+  transform: translate(16px, 30px);
+  pointer-events: none;
+}
+.admission {
+  position: relative;
+  overflow: hidden;
+  color: #5a3e28;
+  font-family: "Songti SC", "SimSun", "Times New Roman", serif;
+  border: 1px solid rgb(139 107 61 / 32%);
+  border-radius: 8px;
+  background: #ebd6a8;
+  -webkit-mask-image:
+    radial-gradient(circle 14px at 0 50%, transparent 13px, #000 14px),
+    radial-gradient(circle 14px at 100% 50%, transparent 13px, #000 14px);
+  mask-image:
+    radial-gradient(circle 14px at 0 50%, transparent 13px, #000 14px),
+    radial-gradient(circle 14px at 100% 50%, transparent 13px, #000 14px);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  transform: rotateY(12deg) rotateX(4deg) rotateZ(-2deg);
+  animation: ticket-float 12s ease-in-out infinite;
+}
+.admission::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(255 255 255 / 24%) 0%,
+      rgb(255 255 255 / 0%) 32%
+    ),
+    radial-gradient(
+      ellipse 62% 38% at 28% 4%,
+      rgb(255 255 255 / 22%),
+      transparent 72%
+    );
+  mix-blend-mode: soft-light;
+}
+.admission::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      96deg,
+      rgb(255 255 255 / 0) 0%,
+      rgb(255 255 255 / 0) 42%,
+      rgb(74 36 14 / 9%) 72%,
+      rgb(58 26 8 / 20%) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgb(58 26 8 / 10%) 0%,
+      rgb(58 26 8 / 0) 14%,
+      rgb(58 26 8 / 0) 78%,
+      rgb(58 26 8 / 14%) 100%
+    );
+  mix-blend-mode: multiply;
 }
 .ticket-top {
   display: flex;
   justify-content: space-between;
-  padding: 18px 24px;
-  background: #e3c79b;
+  padding: 18px 24px 14px;
+  border-bottom: 2px dashed rgb(139 107 61 / 30%);
+  color: #8b6b3d;
+  font-family: "Songti SC", "SimSun", "Times New Roman", serif;
   font-size: 10px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.24em;
 }
 .ticket-body {
   padding: 28px 34px 22px;
   text-align: center;
-  background: radial-gradient(ellipse at 50% 0%, #fffaf0, transparent 75%);
+  background: radial-gradient(
+    ellipse 78% 62% at 30% 0%,
+    rgb(255 255 255 / 38%),
+    transparent 72%
+  );
 }
 .ticket-kicker {
+  color: #8b6b3d;
   font-size: 11px;
-  color: #a18059;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.24em;
 }
 h2 {
-  margin: 12px 0 28px;
+  margin: 12px 0 26px;
+  color: #5a3e28;
   font-family: "Songti SC", "SimSun", serif;
   font-size: clamp(25px, 1.8vw, 38px);
   font-weight: 400;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 70%);
 }
 .qr-frame {
   position: relative;
+  display: grid;
+  place-items: center;
   padding: 12px;
   aspect-ratio: 1;
 }
@@ -490,41 +661,73 @@ h2 {
   width: 100%;
   height: 100%;
   fill: none;
-  stroke-width: 1.5;
+  stroke-width: 2;
+  stroke-linecap: round;
   pointer-events: none;
 }
 .track {
-  stroke: #b68a4d30;
+  stroke: #d5c29a;
 }
 .elapsed {
-  stroke: #a87839;
   transition: stroke-dasharray 0.25s linear;
 }
 .qr-paper {
   display: grid;
   place-items: center;
-  width: 100%;
-  height: 100%;
-  background: #fff;
+  width: 90%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f8f5ee;
+  box-shadow:
+    inset 0 4px 15px rgb(0 0 0 / 8%),
+    inset 0 -1px 0 rgb(255 255 255 / 55%);
+}
+.qr-paper :deep(.qr-code-image) {
+  width: 90%;
+  border-radius: 12px;
+}
+.qr-paper :deep(.qr-code-image__brand) {
+  width: 13%;
+  padding: 1.2%;
+  border-radius: 24%;
+  background: #faf7f2;
+  box-shadow:
+    0 0 0 3px rgb(250 247 242 / 96%),
+    0 0 0 4px rgb(139 107 61 / 22%),
+    0 3px 9px rgb(74 36 14 / 18%);
+  filter: none;
 }
 .qr-placeholder {
   display: flex;
   align-items: center;
   flex-direction: column;
   gap: 12px;
-  color: #ad8955;
+  padding: 9%;
+  color: #8c6e46;
 }
-.qr-placeholder svg {
-  width: 62px;
+.qr-brackets {
+  width: 52px;
   margin-bottom: 8px;
+  color: #a98a5c;
+}
+.qr-seal {
+  width: 34px;
+  margin-bottom: 10px;
+  color: #b08d57;
+  animation: seal-breathe 7s ease-in-out infinite;
 }
 .qr-placeholder strong {
-  font-size: 14px;
+  color: #8c6e46;
+  font-family: "Songti SC", "SimSun", serif;
+  font-size: 15px;
   font-weight: 400;
+  letter-spacing: 0.24em;
 }
 .qr-placeholder small {
   font-size: 10px;
-  color: #b2a594;
+  letter-spacing: 0.12em;
+  color: #a99a86;
 }
 .refresh-status {
   display: flex;
@@ -532,6 +735,7 @@ h2 {
   justify-content: space-between;
   margin-top: 16px;
   font-size: 11px;
+  letter-spacing: 0.16em;
   color: #997957;
 }
 .refresh-status strong {
@@ -544,27 +748,50 @@ h2 {
   font-size: 10px;
 }
 .ticket-stub {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 14px;
   padding: 22px 16px;
-  border-top: 1px dashed #bc9a6b70;
-  background: #eadbc1;
+  border-top: 2px dashed rgb(139 107 61 / 30%);
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 18%),
+    rgb(196 168 120 / 22%)
+  );
+  color: #8c6e46;
+  transform-origin: top center;
+  transform: perspective(900px) rotateX(8deg);
+}
+.ticket-stub::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 16px;
+  background: linear-gradient(180deg, rgb(58 30 8 / 24%), transparent);
+  pointer-events: none;
 }
 .ticket-flower {
-  font-size: 32px;
-  color: #a88044;
+  display: inline-block;
+  font-size: 20px;
+  color: #b08d57;
+  animation: flower-twinkle 5s ease-in-out infinite;
 }
 .ticket-stub strong {
+  color: #5a3e28;
+  font-family: "Songti SC", "SimSun", serif;
   font-size: 12px;
   font-weight: 400;
+  letter-spacing: 0.18em;
 }
 .ticket-stub p {
   margin: 6px 0 0;
   font-size: 10px;
-  letter-spacing: 0.16em;
-  color: #a0805f;
+  letter-spacing: 0.24em;
+  color: #a08a6a;
 }
 .colophon {
   display: flex;
@@ -579,8 +806,43 @@ h2 {
   flex: 1;
   background: #e3bc7625;
 }
+@keyframes ticket-float {
+  0%,
+  100% {
+    transform: rotateY(12deg) rotateX(4deg) rotateZ(-2deg) translateY(0);
+  }
+
+  50% {
+    transform: rotateY(12deg) rotateX(4deg) rotateZ(-2deg) translateY(-8px);
+  }
+}
+
+@keyframes seal-breathe {
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes flower-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
 @media (min-width: 2000px) {
-  .admission {
+  .admission-wrap {
     width: min(100%, 20vw);
   }
 }
@@ -621,14 +883,28 @@ h2 {
   .label > span {
     display: none;
   }
-  .admission {
+  .admission-wrap {
     width: min(100%, 340px);
+  }
+  .admission {
+    animation: none;
+    transform: none;
+  }
+  .ticket-stub {
     transform: none;
   }
   .colophon {
     font-size: 8px;
     gap: 12px;
     letter-spacing: 0.08em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admission,
+  .qr-seal,
+  .ticket-flower {
+    animation: none;
   }
 }
 </style>

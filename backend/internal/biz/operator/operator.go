@@ -19,3 +19,17 @@ func UserID(ctx context.Context) (uint64, error) {
 	}
 	return id, nil
 }
+
+// OptionalUserID 返回当前操作人 ID，取不到时返回 0。
+// 仅用于允许匿名参与者调用的场景，例如签到者上传头像。
+func OptionalUserID(ctx context.Context) uint64 {
+	value := userid.Get(ctx)
+	if value == "" {
+		return 0
+	}
+	id, err := strconv.ParseUint(value, 10, 64)
+	if err != nil {
+		return 0
+	}
+	return id
+}

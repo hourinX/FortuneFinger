@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import AppTabBar from '@/components/app-tabbar/index.vue'
 import BrandHeader from '@/views/checkin/components/BrandHeader.vue'
 
 defineProps<{
@@ -24,14 +23,13 @@ defineProps<{
       <span>{{ description }}</span>
       <small>功能正在准备中</small>
     </section>
-    <AppTabBar :active="active" />
   </main>
 </template>
 
 <style scoped>
-.placeholder-page { display: grid; width: min(100%, 440px); height: 100dvh; margin: 0 auto; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; background: linear-gradient(180deg, #f8f4ed, #f2ece4); }
+.placeholder-page { display: grid; width: min(100%, 440px); height: 100dvh; margin: 0 auto; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; background: linear-gradient(180deg, #f8f4ed, #f2ece4); }
 .placeholder-page > header { padding: max(24px, env(safe-area-inset-top)) 18px 12px; }
-.placeholder-page > section { display: flex; margin: 18px 16px 24px; padding: 32px 28px; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgb(255 255 255 / 86%); border: 1px solid rgb(255 255 255 / 74%); border-radius: 22px; box-shadow: 0 24px 70px rgb(81 61 45 / 9%); }
+.placeholder-page > section { display: flex; margin: 18px 16px calc(24px + 76px); padding: 32px 28px; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgb(255 255 255 / 86%); border: 1px solid rgb(255 255 255 / 74%); border-radius: 22px; box-shadow: 0 24px 70px rgb(81 61 45 / 9%); }
 .placeholder-page__symbol { position: relative; width: 70px; height: 70px; margin-bottom: 22px; background: #fff1ee; border-radius: 22px; transform: rotate(45deg); }
 .placeholder-page__symbol::before, .placeholder-page__symbol::after, .placeholder-page__symbol i { position: absolute; background: #df443d; border-radius: 50%; content: ''; }
 .placeholder-page__symbol::before { top: 18px; left: 18px; width: 9px; height: 9px; }

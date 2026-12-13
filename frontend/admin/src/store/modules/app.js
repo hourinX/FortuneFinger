@@ -75,6 +75,7 @@ export const useAppStore = defineStore('app', {
       this.visitedRouters.push({
         id,
         title: route.meta.title,
+        icon: route.meta.icon,
         route: route.path,
       })
       this.persistVisitedRouters()
@@ -109,14 +110,20 @@ export const useAppStore = defineStore('app', {
       registerRouters(router, routers)
       this.routers = routers
       const menuIDs = new Set()
+      const menuIconByID = new Map()
       const collectMenuIDs = (items) => {
         for (const item of items || []) {
-          if (item.types === 2 && item.route) menuIDs.add(String(item.id))
+          if (item.types === 2 && item.route) {
+            menuIDs.add(String(item.id))
+            menuIconByID.set(String(item.id), item.icon || '')
+          }
           collectMenuIDs(item.children)
         }
       }
       collectMenuIDs(routers)
-      this.visitedRouters = this.visitedRouters.filter((item) => menuIDs.has(String(item.id)))
+      this.visitedRouters = this.visitedRouters
+        .filter((item) => menuIDs.has(String(item.id)))
+        .map((item) => ({ ...item, icon: menuIconByID.get(String(item.id)) ?? item.icon }))
       this.visitedRouterStates = Object.fromEntries(
         Object.entries(this.visitedRouterStates).filter(([id]) => menuIDs.has(String(id))),
       )

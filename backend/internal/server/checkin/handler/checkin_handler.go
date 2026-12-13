@@ -1,6 +1,9 @@
 package handler
 
 import (
+	"encoding/json"
+	"fmt"
+
 	"fortunefinger/backend/internal/pkg/errorx"
 	"fortunefinger/backend/internal/pkg/httpx"
 	"fortunefinger/backend/internal/server/checkin/logic"
@@ -76,4 +79,42 @@ func (h *CheckinHandler) CreateCheckinSessionHandler(c *gin.Context) {
 		return
 	}
 	httpx.Ok(c, httpx.CreateSuccess, resp)
+}
+
+func (h *CheckinHandler) SubmitCheckinHandler(c *gin.Context) {
+	var req types.SubmitCheckinReq
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.Error(c, errorx.Wrap(errorx.InvalidParameter, "签到参数错误", err))
+		return
+	}
+
+	// 临时调试：打印随签到提交的设备指纹，接入指纹比对后可移除。
+	if req.Fingerprint != nil {
+		if body, err := json.Marshal(req.Fingerprint); err == nil {
+			fmt.Println("---- submit fingerprint ----")
+			fmt.Println(string(body))
+			fmt.Println("---------------------------")
+		}
+	}
+
+	if err := h.logic.SubmitCheckin(c.Request.Context(), &req, c.ClientIP()); err != nil {
+		httpx.Error(c, err)
+		return
+	}
+	httpx.Ok(c, httpx.CreateSuccess)
+}
+
+func (h *CheckinHandler) PrecheckCheckinHandler(c *gin.Context) {
+	var req types.PrecheckCheckinReq
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.Error(c, errorx.Wrap(errorx.InvalidParameter, "签到预检参数错误", err))
+		return
+	}
+
+	resp, err := h.logic.PrecheckCheckin(c.Request.Context(), &req)
+	if err != nil {
+		httpx.Error(c, err)
+		return
+	}
+	httpx.Ok(c, httpx.QuerySuccess, resp)
 }

@@ -13,5 +13,7 @@ func RegisterCheckin(r *gin.Engine, h *handler.CheckinHandler) {
 		checkin.GET("/state", h.GetCheckinStateHandler)
 		checkin.GET("/qrcode", h.GetCheckinQRCodeHandler)
 		checkin.POST("/session", h.CreateCheckinSessionHandler)
+		checkin.POST("/submit", h.SubmitCheckinHandler)
+		checkin.POST("/precheck", h.PrecheckCheckinHandler)
 	}
 }

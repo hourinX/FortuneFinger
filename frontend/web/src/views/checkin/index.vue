@@ -9,6 +9,7 @@ import {
   type CheckinStateMessage,
   type CheckinStateResp,
 } from '@/api/checkin'
+import ActivityEndedModal from './components/ActivityEndedModal.vue'
 import LoadingScreen from './components/LoadingScreen.vue'
 import CheckinActivity from './components/checkin-activity/index.vue'
 import CheckinBarrage from './components/checkin-barrage/index.vue'
@@ -30,14 +31,18 @@ const source = reactive<CheckinSource>({
 })
 const content: CheckinContent = {
   company: 'FortuneFinger',
-  title: '此刻相聚，共赴新程。',
-  description: '欢迎来到我们的年度聚会。一起回顾值得珍藏的瞬间，迎接下一段精彩。',
+  title: '良辰已至，静候君来。',
+  description: '致敬每一份努力，珍藏每一个瞬间，共享属于我们的美好时光。',
 }
 const checkin = useCheckin(source)
 const loading = ref(true)
 const configuredTemplate = ref(defaultTemplateId)
 const activeTemplate = computed(() => resolveTemplate(configuredTemplate.value))
 const screenStage = computed(() => source.status === 'ended' ? 'waiting' : 'checkin')
+const activityEnded = ref(false)
+const activityEndTime = ref(0)
+const MAX_ACTIVITY_END_DELAY = 2_147_483_647
+let activityEndTimer: number | undefined
 let mounted = true
 let initialReady = false
 let cycleTimer: number | undefined
@@ -78,6 +83,21 @@ function applyCheckinState(state: CheckinStateResp) {
   } else if (!wasActive && initialReady) {
     void refreshQRCode()
   }
+  activityEndTime.value = Date.parse(state.activity_end_time)
+  syncActivityEnd()
+}
+
+function syncActivityEnd() {
+  window.clearTimeout(activityEndTimer)
+  if (activityEnded.value || activityEndTime.value <= 0 || Number.isNaN(activityEndTime.value)) {
+    return
+  }
+  const remaining = activityEndTime.value - (Date.now() + source.serverTimeOffset)
+  if (remaining <= 0) {
+    activityEnded.value = true
+    return
+  }
+  activityEndTimer = window.setTimeout(syncActivityEnd, Math.min(remaining, MAX_ACTIVITY_END_DELAY))
 }
 
 async function refreshQRCode(signal?: AbortSignal) {
@@ -176,6 +196,8 @@ function playLoadingCycle() {
 onMounted(() => {
   void loadInitialData()
   playLoadingCycle()
+  document.addEventListener('visibilitychange', syncActivityEnd)
+  window.addEventListener('focus', syncActivityEnd)
 })
 
 watch(
@@ -191,6 +213,9 @@ onBeforeUnmount(() => {
   window.clearTimeout(retryTimer)
   window.clearTimeout(socketRetryTimer)
   window.clearTimeout(qrRetryTimer)
+  window.clearTimeout(activityEndTimer)
+  document.removeEventListener('visibilitychange', syncActivityEnd)
+  window.removeEventListener('focus', syncActivityEnd)
 })
 </script>
 
@@ -217,6 +242,9 @@ onBeforeUnmount(() => {
       v-if="!loading"
       :stage="screenStage"
       side="right"
+    />
+    <ActivityEndedModal
+      v-if="activityEnded"
     />
   </div>
 </template>

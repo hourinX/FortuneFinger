@@ -27,15 +27,18 @@ const (
 	defaultWriteTimeout = 10 * time.Second
 	defaultReadTimeout  = 60 * time.Second
 	defaultPingInterval = 25 * time.Second
+	AuthProtocol        = "fortunefinger-auth"
 )
 
 type LoadFunc func(ctx context.Context) (any, error)
 type FingerprintFunc func(data any) ([]byte, error)
+type AuthorizeFunc func(ctx context.Context, r *http.Request) error
 
 type Topic struct {
 	Key         string
 	Interval    time.Duration
 	Mode        PushMode
+	Authorize   AuthorizeFunc
 	Load        LoadFunc
 	Fingerprint FingerprintFunc
 }
@@ -84,6 +87,11 @@ func (m *Manager) Serve(ctx context.Context, w http.ResponseWriter, r *http.Requ
 	if !exists {
 		return errorx.New(errorx.NotFound, "WebSocket订阅主题不存在")
 	}
+	if topic.Authorize != nil {
+		if err := topic.Authorize(ctx, r); err != nil {
+			return err
+		}
+	}
 
 	ctx = context.WithValue(ctx, queryKey{}, r.URL.Query())
 	initial, err := topic.Load(ctx)
@@ -91,7 +99,11 @@ func (m *Manager) Serve(ctx context.Context, w http.ResponseWriter, r *http.Requ
 		return err
 	}
 
-	conn, err := m.upgrader.Upgrade(w, r, nil)
+	responseHeader := http.Header{}
+	if _, exists := AccessToken(r); exists {
+		responseHeader.Set("Sec-WebSocket-Protocol", AuthProtocol)
+	}
+	conn, err := m.upgrader.Upgrade(w, r, responseHeader)
 	if err != nil {
 		return nil
 	}
@@ -152,6 +164,14 @@ func (m *Manager) Serve(ctx context.Context, w http.ResponseWriter, r *http.Requ
 func Query(ctx context.Context, name string) string {
 	values, _ := ctx.Value(queryKey{}).(url.Values)
 	return values.Get(name)
+}
+
+func AccessToken(r *http.Request) (string, bool) {
+	protocols := websocket.Subprotocols(r)
+	if len(protocols) != 2 || protocols[0] != AuthProtocol || protocols[1] == "" {
+		return "", false
+	}
+	return protocols[1], true
 }
 
 func (m *Manager) topic(key string) (Topic, bool) {

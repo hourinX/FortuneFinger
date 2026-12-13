@@ -41,6 +41,7 @@ const CommonDebounceTTL = 3 * time.Second
 const ConfigTestMailDebounceTTL = 5 * time.Second
 
 const (
-	CaptchaKeyPrefix      = "captcha:"
-	RefreshTokenKeyPrefix = "auth:refresh:"
+	CaptchaKeyPrefix            = "captcha:"
+	RefreshTokenKeyPrefix       = "auth:refresh:"
+	CheckinSessionUsedKeyPrefix = "checkin:session:used:"
 )

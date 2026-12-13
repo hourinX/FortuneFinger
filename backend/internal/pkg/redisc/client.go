@@ -102,6 +102,14 @@ func (c *Client) Delete(ctx context.Context, key string) error {
 	return c.client.Del(ctx, key).Err()
 }
 
+func (c *Client) Ping(ctx context.Context) error {
+	return c.client.Ping(ctx).Err()
+}
+
+func (c *Client) Info(ctx context.Context, sections ...string) (string, error) {
+	return c.client.Info(ctx, sections...).Result()
+}
+
 func (c *Client) ReplaceIfValue(
 	ctx context.Context,
 	oldKey, newKey string,

@@ -2,8 +2,10 @@
   <a-layout class="admin-layout">
     <AppSider />
     <a-layout class="admin-main">
-      <AppHeader />
-      <AppRouterTags />
+      <div class="admin-topbar">
+        <AppHeader />
+        <AppRouterTags />
+      </div>
       <a-layout-content class="admin-content">
         <router-view v-slot="{ Component, route }">
           <keep-alive>
@@ -25,22 +27,39 @@ import AppSider from './components/AppSider.vue'
 <style scoped>
 .admin-layout {
   width: 100%;
+  height: 100vh;
   max-width: 100%;
-  min-height: 100vh;
+  min-height: 0;
+  overflow: hidden;
 }
 .admin-main {
   width: 0;
+  height: 100vh;
   min-width: 0;
+  min-height: 0;
   flex: 1 1 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.admin-topbar {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 8px;
+  background: var(--color-bg);
 }
 .admin-content {
   width: auto;
-  max-width: calc(100% - 40px);
+  max-width: calc(100% - 16px);
   min-width: 0;
-  margin: 5px 20px 20px;
+  min-height: calc(100vh - 120px);
+  flex: 0 0 auto;
+  margin: 0 8px 8px;
   padding: 24px;
-  overflow: auto;
+  overflow: visible;
   background: #fff;
-  border-radius: 10px;
+  border-radius: 0;
 }
 </style>
